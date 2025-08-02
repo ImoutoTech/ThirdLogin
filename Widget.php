@@ -500,4 +500,20 @@ class ThirdLogin_Widget extends Widget_Abstract_Users
             //throw_exception("获取百度用户信息失败：{$data['error_msg']}");
         }
     }
+
+    //登录成功，获取SafeHouse用户信息
+    public function safe_house($token)
+    {
+        $safehouse = ThinkOauth::getInstance('safe_house', $token);
+        $data = $safehouse->call('/oauth/user');
+        if (!empty($data['id'])) {
+            $userInfo['name'] = $data['nickname']; // 使用nickname作为用户名
+            $userInfo['nickname'] = $data['nickname'];
+            $userInfo['head_img'] = !empty($data['avatar']) ? $data['avatar'] : '';
+            $userInfo['gender'] = 0; // SafeHouse API未提供性别信息，默认为0
+            return $userInfo;
+        } else {
+            $this->widget('Widget_Notice')->set(array("获取SafeHouse用户信息失败"), 'error');
+        }
+    }
 }
