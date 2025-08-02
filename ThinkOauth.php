@@ -145,7 +145,7 @@ abstract class ThinkOauth
     {
         $this->config();
         //Oauth 标准参数
-        if ($type = 'wx'){
+        if ($type == 'wx'){
             $params = array(
                 'appid'         => $this->AppKey,
                 'redirect_uri'  => $this->Callback,
@@ -178,13 +178,26 @@ abstract class ThinkOauth
     public function getAccessToken($type, $code, $extend = null)
     {
         $this->config();
-        if ($type = 'wx') {
+        if ($type == 'wx') {
             $params = array(
                 'appid'         => $this->AppKey,
                 'secret'        => $this->AppSecret,
                 'grant_type'    => $this->GrantType,
                 'code'          => $code
             );
+        } elseif ($type == 'safe_house') {
+            // SafeHouse使用特殊的POST请求，参数通过URL传递
+            $params = array(
+                'client_id'     => $this->AppKey,
+                'client_secret' => $this->AppSecret,
+                'code'          => $code,
+                'redirect_uri'  => $this->Callback,
+            );
+            // 对于SafeHouse，直接通过URL参数发送POST请求
+            $url = $this->GetAccessTokenURL . '?' . http_build_query($params);
+            $data = $this->http($url, array(), 'POST');
+            $this->Token = $this->parseToken($data, $extend);
+            return $this->Token;
         } else {
             $params = array(
                 'client_id'     => $this->AppKey,
